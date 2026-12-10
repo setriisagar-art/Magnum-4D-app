@@ -1,1 +1,43 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Magnum 4D App</title>
+<style>
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center;padding:20px}
+h1{color:#f5c542}
+.card{background:#1e293b;padding:18px;margin:15px 0;border-radius:12px}
+button{background:#f5c542;color:#101827;border:0;padding:12px 20px;border-radius:8px;font-weight:bold}
+input{padding:12px;width:80%;border-radius:8px;border:0}
+</style>
+</head>
+<body>
+<h1>MAGNUM 4D</h1>
+<p>My Personal Lucky Number App</p>
+<div class="card">
+<h2>Lucky Pick Generator</h2>
+<input id="count" type="number" min="3" max="50" value="5">
+<p><button onclick="generate()">Generate Numbers</button></p>
+<div id="numbers"></div>
+</div>
+<div class="card">
+<h2>Number Structures</h2>
+<p>ABCD | AABB | ABAB</p>
+</div>
+<script>
+function generate(){
+let n=Math.max(3,Math.min(50,Number(document.getElementById('count').value)||5));
+let nums=[];
+while(nums.length<n){
+let x=String(Math.floor(Math.random()*10000)).padStart(4,'0');
+if(!nums.includes(x))nums.push(x);
+}
+document.getElementById('numbers').innerHTML=nums.join('<br>');
+}
+</script>
+</body>
+</html>
