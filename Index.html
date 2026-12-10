@@ -1,1 +1,86 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Magnum 4D App</title>
+<style>
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{background:#d71920;padding:22px;font-size:24px;font-weight:bold}
+.container{padding:20px}
+.card{background:#202d42;padding:18px;margin:15px 0;border-radius:12px}
+button{background:#d71920;color:white;border:0;padding:13px 22px;border-radius:8px;font-size:16px;margin:6px}
+input{padding:12px;width:180px;text-align:center;font-size:20px;border-radius:8px}
+.number{display:inline-block;background:#fff;color:#111;padding:12px;margin:5px;border-radius:8px;font-size:20px;font-weight:bold}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>MY MAGNUM 4D</header>
+
+<div class="container" id="lock">
+<h2>Private App Lock</h2>
+<p>Enter your PIN</p>
+<input id="pin" type="password" maxlength="4" placeholder="PIN">
+<br><br>
+<button onclick="unlock()">UNLOCK</button>
+<p id="error"></p>
+</div>
+
+<div class="container hidden" id="app">
+<h2>Welcome to My 4D App</h2>
+
+<div class="card">
+<h3>Lucky Pick</h3>
+<input id="count" type="number" min="3" max="50" value="10">
+<br>
+<button onclick="generate()">GENERATE NUMBERS</button>
+<div id="results"></div>
+</div>
+
+<div class="card">
+<h3>System Play</h3>
+<p>Generate your personal 4D numbers.</p>
+<button onclick="generate()">GENERATE</button>
+</div>
+
+<div class="card">
+<h3>Magnum 4D Classic</h3>
+<p>Personal number generator</p>
+</div>
+
+<div class="card">
+<h3>Magnum Life</h3>
+<p>Personal number generator</p>
+</div>
+</div>
+
+<script>
+function unlock(){
+if(document.getElementById("pin").value==="0000"){
+document.getElementById("lock").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+}else{
+document.getElementById("error").innerText="Incorrect PIN";
+}
+}
+function generate(){
+let count=parseInt(document.getElementById("count").value);
+if(!count||count<3||count>50){
+alert("Choose between 3 and 50 numbers");
+return;
+}
+let nums=new Set();
+while(nums.size<count){
+nums.add(String(Math.floor(Math.random()*10000)).padStart(4,"0"));
+}
+document.getElementById("results").innerHTML=
+[...nums].map(n=>'<span class="number">'+n+'</span>').join("");
+}
+</script>
+
+</body>
+</html>
