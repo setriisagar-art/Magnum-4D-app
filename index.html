@@ -1,1 +1,110 @@
 
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Magnum 4D</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172338;--line:#30425d;--red:#d52236;--muted:#aab6c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fb;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#9d1024,#ed3434);padding:20px 14px;text-align:center;font-size:23px;font-weight:800}
+.wrap{max-width:820px;margin:auto;padding:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:13px 0}
+h2,h3{margin:0 0 12px}.muted,small{color:var(--muted)}button,select,input,textarea{font:inherit;border-radius:9px;padding:11px;border:1px solid #40516b}
+button{background:var(--red);color:white;border:0;font-weight:700;cursor:pointer;margin:4px}button.secondary{background:#30415d}
+input,select,textarea{background:#0e192a;color:white;width:100%;margin:6px 0}textarea{min-height:80px}
+.hidden{display:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:110px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs button{flex:1}
+.number{display:inline-block;background:#f4f6fb;color:#121a27;border-radius:7px;padding:8px 10px;margin:4px;font-weight:800;letter-spacing:1px}
+.stat{display:inline-block;background:#253752;border-radius:9px;padding:9px;margin:4px}
+.drums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.drum{height:112px;border-radius:14px;background:linear-gradient(#f6f8fc,#cbd5e1);color:#111827;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;box-shadow:inset 0 0 0 5px #64748b}
+.drum.spin{animation:shake .11s infinite alternate}
+@keyframes shake{from{transform:translateY(-3px);filter:blur(1px)}to{transform:translateY(3px);filter:blur(2px)}}
+.result{font-size:34px;letter-spacing:7px;font-weight:900;text-align:center;padding:12px;color:#ffd36b}
+.note{background:#342b1b;color:#ffe0a2;border-radius:9px;padding:11px;font-size:13px;line-height:1.5}
+.list{max-height:250px;overflow:auto;line-height:1.9;word-break:break-word}
+@media(max-width:420px){.drum{height:88px;font-size:42px}.result{font-size:29px}}
+</style>
+</head>
+<body>
+<header>MY MAGNUM 4D<br><small>Personal 4D Number App</small></header>
+<div class="wrap">
+<section id="lock" class="card">
+<h2>Private App Lock</h2><input id="pin" type="password" maxlength="4" inputmode="numeric" placeholder="PIN (default 0000)">
+<button onclick="unlock()">UNLOCK</button><p id="pinError"></p>
+</section>
+<main id="app" class="hidden">
+<div class="card tabs">
+<button onclick="tab('machine')">4D Draw Machine</button>
+<button class="secondary" onclick="tab('jackpot')">Jackpot My System</button>
+<button class="secondary" onclick="tab('classic')">Classic Analysis</button>
+<button class="secondary" onclick="tab('life')">Life Analysis</button>
+</div>
+
+<section id="machine" class="card">
+<h2>4D DRAW MACHINE</h2>
+<p class="muted">चारवटै ड्रम एकै समयमा घुम्छन् र एकैचोटि रोकिन्छन्।</p>
+<div class="drums"><div class="drum" id="d0">0</div><div class="drum" id="d1">0</div><div class="drum" id="d2">0</div><div class="drum" id="d3">0</div></div>
+<div class="result" id="drawResult">0000</div>
+<div class="row"><div><label>कति वटा नम्बर निकाल्ने?</label><select id="drawCount"><option>1</option><option>5</option><option>10</option><option>23</option><option>50</option></select></div><div><label>Draw प्रकार</label><select id="drawGame"><option>Personal Simulator</option><option>Classic practice</option><option>Life practice</option></select></div></div>
+<button id="drawBtn" onclick="runDraw()">चारवटै ड्रम चलाउनुहोस्</button>
+<div id="drawBatch" class="list"></div>
+<p class="note">यो तपाईंको एपभित्रको random simulator हो। Magnum को वास्तविक वा आधिकारिक draw होइन र यसले आधिकारिक नतिजा निकाल्दैन।</p>
+</section>
+
+<section id="jackpot" class="card hidden">
+<h2>Jackpot My System</h2><p class="muted">१० देखि ५० वटा फरक 4D नम्बरबाट सबै सम्भव जोडी बनाउँछ।</p>
+<label>कति वटा नम्बर?</label><select id="qty"></select>
+<button onclick="generateSet()">नम्बर बनाउनुहोस्</button><button class="secondary" onclick="makePairs()">सबै जोडी बनाउनुहोस्</button>
+<div id="generated" class="list"></div><div id="pairStats"></div>
+<button class="secondary" onclick="copyText(currentNumbers.join('\\n'))">नम्बर Copy</button><button class="secondary" onclick="copyText(currentPairs.join('\\n'))">जोडी Copy</button>
+<div id="pairs" class="list"></div>
+<p class="note">RM2 प्रति जोडीको उदाहरणीय हिसाब। वास्तविक टिकट मूल्य र नियम आधिकारिक Magnum बाट जाँच्नुहोस्।</p>
+</section>
+
+<section id="classic" class="card hidden"><h2>Magnum 4D Classic Analysis</h2><div id="classicPanel"></div></section>
+<section id="life" class="card hidden"><h2>Magnum Life Analysis</h2><div id="lifePanel"></div></section>
+<p class="note">Hot/Medium/Cold र overdue तथ्याङ्क तपाईंले एपमा राखेका नतिजामा मात्र आधारित हुन्छन्। यसले भविष्यको नतिजा निश्चित गर्दैन।</p>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+let currentNumbers=[],currentPairs=[],drawHistory=[];
+for(let n=10;n<=50;n++){let o=document.createElement('option');o.value=n;o.textContent=n+' नम्बर';$('qty').appendChild(o)}
+function unlock(){if($('pin').value==='0000'){$('lock').classList.add('hidden');$('app').classList.remove('hidden');renderPanels()}else $('pinError').textContent='गलत PIN'}
+function tab(id){['machine','jackpot','classic','life'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function rand4(){return String(Math.floor(Math.random()*10000)).padStart(4,'0')}
+function runDraw(){
+ const count=Number($('drawCount').value),btn=$('drawBtn');btn.disabled=true;
+ const drums=[0,1,2,3].map(i=>$('d'+i));drums.forEach(d=>d.classList.add('spin'));
+ let ticks=0;const timer=setInterval(()=>{
+  drums.forEach(d=>d.textContent=Math.floor(Math.random()*10));ticks++;
+  if(ticks>=18){clearInterval(timer);let nums=[];
+   for(let k=0;k<count;k++){let s='';for(let j=0;j<4;j++)s+=Math.floor(Math.random()*10);nums.push(s)}
+   const first=nums[0];[...first].forEach((v,i)=>drums[i].textContent=v);
+   drums.forEach(d=>d.classList.remove('spin'));$('drawResult').textContent=first;
+   $('drawBatch').innerHTML='<p>निकालिएका '+count+' नम्बर:</p>'+nums.map(n=>'<span class="number">'+n+'</span>').join('');
+   drawHistory=nums;btn.disabled=false;
+  }
+ },85);
+}
+function generateSet(){let n=Number($('qty').value),s=new Set();while(s.size<n)s.add(rand4());currentNumbers=[...s];currentPairs=[];$('generated').innerHTML='<p>'+n+' फरक नम्बर:</p>'+currentNumbers.map(x=>'<span class="number">'+x+'</span>').join('');$('pairStats').innerHTML='';$('pairs').innerHTML=''}
+function makePairs(){if(currentNumbers.length<2)generateSet();currentPairs=[];for(let i=0;i<currentNumbers.length;i++)for(let j=i+1;j<currentNumbers.length;j++)currentPairs.push(currentNumbers[i]+' + '+currentNumbers[j]);$('pairStats').innerHTML='<span class="stat">नम्बर: '+currentNumbers.length+'</span><span class="stat">जोडी: '+currentPairs.length.toLocaleString()+'</span><span class="stat">अनुमानित खर्च: RM '+(currentPairs.length*2).toLocaleString()+'</span>';$('pairs').textContent=currentPairs.join(' | ')}
+function copyText(t){if(!t){alert('पहिले नम्बर बनाउनुहोस्');return}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>alert('Copy भयो')).catch(()=>prompt('Copy गर्नुहोस्',t));else prompt('Copy गर्नुहोस्',t)}
+function data(g){try{return JSON.parse(localStorage.getItem('draws_'+g)||'[]')}catch(e){return []}}
+function save(g,a){localStorage.setItem('draws_'+g,JSON.stringify(a))}
+function panel(g){return '<p class="muted">अहिले यो संस्करणमा नतिजा आफैँ तान्ने server जडान छैन। आधिकारिक नतिजा हेर्न तलको लिंक खोल्नुहोस्; नतिजा यहाँ राखेपछि विश्लेषण हुन्छ।</p><p><a style="color:#9bc7ff" target="_blank" href="https://www.magnum4d.my/results/draw-results">Magnum Official Results खोल्नुहोस्</a></p><label>ड्र मिति</label><input type="date" id="'+g+'_date"><label>विजेता 4D नम्बर (comma वा space ले छुट्याउनुहोस्)</label><textarea id="'+g+'_nums" placeholder="1234, 5678, 0091"></textarea><button onclick="addDraw(\\''+g+'\\')">नतिजा Save</button><button class="secondary" onclick="analyze(\\''+g+'\\')">विश्लेषण + २० नम्बर</button><div id="'+g+'_analysis"></div><button class="secondary" onclick="clearData(\\''+g+'\\')">यो खेलको इतिहास मेटाउनुहोस्</button>'}
+function renderPanels(){['classic','life'].forEach(g=>$(g+'Panel').innerHTML=panel(g))}
+function addDraw(g){let nums=($ (g+'_nums').value.match(/\\d{1,4}/g)||[]).map(x=>x.padStart(4,'0'));if(!nums.length){alert('4D नतिजा राख्नुहोस्');return}let a=data(g);a.push({date:$(g+'_date').value||new Date().toISOString().slice(0,10),nums:[...new Set(nums)]});save(g,a);$(g+'_nums').value='';analyze(g)}
+function clearData(g){if(confirm('यो खेलको सुरक्षित इतिहास मेटाउने?')){save(g,[]);$(g+'_analysis').textContent='इतिहास मेटाइयो'}}
+function analyze(g){
+ let a=data(g),out=$(g+'_analysis');if(!a.length){out.textContent='पहिले नतिजा Save गर्नुहोस्।';return}
+ let freq=Array(10).fill(0),last=new Map();a.forEach((r,i)=>r.nums.forEach(n=>{for(let c of n)freq[+c]++;last.set(n,i)}));
+ let sorted=freq.map((v,d)=>({d,v})).sort((x,y)=>y.v-x.v),hot=sorted.slice(0,3).map(x=>x.d),medium=sorted.slice(3,7).map(x=>x.d),cold=sorted.slice(-3).map(x=>x.d);
+ let overdue=[];for(let i=0;i<10000;i++){let n=String(i).padStart(4,'0');if(!last.has(n)||a.length-1-last.get(n)>=3)overdue.push(n)}
+ function score(n){return [...n].reduce((s,c)=>s+(hot.includes(+c)?2:medium.includes(+c)?1:0)+(cold.includes(+c)?.5:0),0)+(last.has(n)?Math.min(10,a.length-1-last.get(n)):10)}
+ overdue.sort((x,y)=>score(y)-score(x));let picks=overdue.slice(0,20);while(picks.length<20){let n=rand4();if(!picks.includes(n))picks.push(n)}
+ window['picks_'+g]=picks;
+ out.innerHTML='<p>सेभ गरिएका Draw: '+a.length+'</p><h3>अंक आवृत्ति</h3>'+freq.map((v,i)=>'<span class="stat">'+i+': '+v+'</span>').join('')+'<p><b style="color:#ff8585">Hot:</b> '+hot.join(', ')+' | <b style="color:#ffd47a">Medium:</b> '+medium.join(', ')+' | <b style="color:#8ac5ff">Cold:</b> '+cold.join(', ')+'</p><p>Overdue: तपाईंले राखेका ड्रमध्ये पछिल्ला ३ वा बढी ड्रमा नदेखिएका नम्बर।</p><h3>२० छनोट नम्बर</h3>'+picks.map(n=>'<span class="number">'+n+'</span>').join('')+'<p><button class="secondary" onclick="copyText((window[\\'picks_'+g+'\\']||[]).join(\\'\\\\n\\'))">२० नम्बर Copy</button></p><h3>History</h3>'+a.slice().reverse().map(r=>'<p>'+r.date+': '+r.nums.join(', ')+'</p>').join('');
+}
+</script></body></html>
