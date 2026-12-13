@@ -173,6 +173,13 @@ function checkNumber(){
  history.push({type:"Checked",number:n,pattern:p,date:new Date().toLocaleString()});
  saveHistory();
 }
+function pattern(s) {
+  let unique = [...new Set(s)];
+  return s.split("").map(x =>
+    String.fromCharCode(65 + unique.indexOf(x))
+  ).join("");
+}
+
 function saveResult(){
  let n=drawResult.value.trim();
  if(!/^\d{4}$/.test(n)){
